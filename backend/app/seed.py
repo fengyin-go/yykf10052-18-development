@@ -3,6 +3,31 @@ from __future__ import annotations
 
 from typing import Any
 
+# 恢复演练的内部账本不进 20 个业务模块的清单，只通过演练接口读写。
+HIDDEN_MODULES = {"drill_report", "drill_acceptance", "device_todo", "sim_device"}
+
+
+def _device(device_id: str, name: str, consent: str, checklist: list[str]) -> dict[str, Any]:
+    return {"设备编号": device_id, "设备名称": name, "同意状态": consent,
+            "验收清单": checklist, "status": consent, "pending": consent != "已同意",
+            "abnormal": False}
+
+
+def _drill_seed() -> dict[str, list[dict[str, Any]]]:
+    slot = "恢复读槽"
+    time = "恢复用时"
+    return {
+        "sim_device": [
+            _device("M5", "模拟设备 M5", "已同意", [slot, time]),
+            _device("M6", "模拟设备 M6", "未同意", [slot, time]),
+        ],
+        # 首次演练的后台账本先留空：报告通过上传接口入库，演示数据从导入开始。
+        "drill_report": [],
+        "drill_acceptance": [],
+        "device_todo": [],
+    }
+
+
 SEED_ROWS: dict[str, list[dict[str, Any]]] = {
     "certificate": [{'id': 1,
   'status': '草稿',
@@ -605,3 +630,5 @@ SEED_ROWS: dict[str, list[dict[str, Any]]] = {
   '负责人': '额度管理样例3',
   '附注': '额度管理样例3'}]
 }
+
+SEED_ROWS.update(_drill_seed())
